@@ -102,7 +102,7 @@ const AdminLeaves = () => {
                       {leave.startDate} to {leave.endDate}
                     </div>
                     <a 
-                      href={`http://localhost:5000/${leave.documentPath}`} 
+                      href={`${window.API_URL || 'http://localhost:5000'}/${leave.documentPath}`} 
                       target="_blank" rel="noreferrer"
                       className="flex items-center gap-1.5 text-xs text-primary-400 hover:underline"
                     >
