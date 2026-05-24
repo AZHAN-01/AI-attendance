@@ -3,16 +3,34 @@ const dotenv = require('dotenv');
 
 dotenv.config();
 
-const sequelize = new Sequelize(
-  process.env.DB_NAME || 'attendance_db',
-  process.env.DB_USER || 'root',
-  process.env.DB_PASSWORD || '',
-  {
-    host: process.env.DB_HOST || 'localhost',
+let sequelize;
+
+if (process.env.DATABASE_URL) {
+  // Support cloud database connection strings (e.g. Aiven, Railway, AWS RDS)
+  sequelize = new Sequelize(process.env.DATABASE_URL, {
     dialect: 'mysql',
-    logging: false, // Set to true to see SQL queries in console
-  }
-);
+    logging: false,
+    dialectOptions: {
+      ssl: {
+        require: true,
+        rejectUnauthorized: false // Permissive SSL for general cloud databases
+      }
+    }
+  });
+} else {
+  // Support local development individual variables
+  sequelize = new Sequelize(
+    process.env.DB_NAME || 'attendance_db',
+    process.env.DB_USER || 'root',
+    process.env.DB_PASSWORD || '',
+    {
+      host: process.env.DB_HOST || 'localhost',
+      port: process.env.DB_PORT || 3306,
+      dialect: 'mysql',
+      logging: false,
+    }
+  );
+}
 
 const connectDB = async () => {
   try {
